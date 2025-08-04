@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Styled Scientific Calculator</title>
+  <style>
+    body {
+      background: #2c3e50;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+    }
+
+    .calculator {
+      background:khaki;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      width: 320px;
+    }
+
+    #display {
+      width: 100%;
+      font-size: 2rem;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      text-align: right;
+      background: #1abc9c;
+      color: #fff;
+      margin-bottom: 15px;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      background: #16a085;
+      border: none;
+      padding: 18px 0;
+      font-size: 1.2rem;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      user-select: none;
+    }
+
+    button:hover {
+      background: #1abc9c;
+    }
+
+    button.operator {
+      background: #e67e22;
+    }
+
+    button.operator:hover {
+      background: #d35400;
+    }
+
+    button.function {
+      background: #2980b9;
+    }
+
+    button.function:hover {
+      background: #3498db;
+    }
+
+    #result {
+      margin-top: 15px;
+      color: #ecf0f1;
+      font-size: 1.1rem;
+      min-height: 24px;
+      text-align: right;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <input type="text" id="display" readonly />
+
+    <div class="buttons">
+      <button onclick="appendChar('7')">7</button>
+      <button onclick="appendChar('8')">8</button>
+      <button onclick="appendChar('9')">9</button>
+      <button class="operator" onclick="appendChar('+')">+</button>
+
+      <button onclick="appendChar('4')">4</button>
+      <button onclick="appendChar('5')">5</button>
+      <button onclick="appendChar('6')">6</button>
+      <button class="operator" onclick="appendChar('-')">-</button>
+
+      <button onclick="appendChar('1')">1</button>
+      <button onclick="appendChar('2')">2</button>
+      <button onclick="appendChar('3')">3</button>
+      <button class="operator" onclick="appendChar('*')">*</button>
+
+      <button onclick="appendChar('0')">0</button>
+      <button onclick="appendChar('.')">.</button>
+      <button onclick="calculate()">=</button>
+      <button class="operator" onclick="appendChar('/')">/</button>
+
+      <button class="function" onclick="clearDisplay()">C</button>
+      <button class="function" onclick="appendChar('Math.sin(')">sin</button>
+      <button class="function" onclick="appendChar('Math.cos(')">cos</button>
+      <button class="function" onclick="appendChar('Math.tan(')">tan</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const resultDiv = document.getElementById('result');
+
+    function appendChar(char) {
+      display.value += char;
+      resultDiv.textContent = '';
+    }
+
+    function clearDisplay() {
+      display.value = '';
+      resultDiv.textContent = '';
+    }
+
+    function calculate() {
+      try {
+        let expr = display.value;
+
+        // Balance parentheses for sin, cos, tan
+        const openParens = (expr.match(/\(/g) || []).length;
+        const closeParens = (expr.match(/\)/g) || []).length;
+        if (openParens > closeParens) {
+          expr += ')'.repeat(openParens - closeParens);
+        }
+
+        let answer = eval(expr);
+        if (answer === undefined) {
+          resultDiv.textContent = 'Invalid expression';
+        } else {
+          resultDiv.textContent = 'Result: ' + answer;
+          display.value = answer;
+        }
+      } catch (e) {
+        resultDiv.textContent = 'Error in expression';
+      }
+    }
+  </script>
+</body>
+</html>
